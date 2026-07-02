@@ -201,7 +201,8 @@ class TeacherRepository:
             teacher_id,
             username,
             password,
-            is_active
+            is_active,
+            role
         FROM teachers
         WHERE username = %s;
         """
@@ -212,6 +213,7 @@ class TeacherRepository:
         )
 
         teacher = cursor.fetchone()
+        
 
         cursor.close()
         connection.close()

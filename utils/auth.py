@@ -19,9 +19,10 @@ def verify_password(password, hashed_password):
         hashed_password.encode("utf-8")
     )
 
-def create_token(teacher_id):
+def create_token(teacher_id, role):
     payload = {
         "teacher_id": teacher_id,
+        "role": role,
         "exp": datetime.now(UTC) + timedelta(hours=2)
     }
 
@@ -48,6 +49,34 @@ def verify_token(token):
     except jwt.InvalidTokenError:
         return None
     
+def role_required(*roles):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+
+            token = request.headers.get("Authorization")
+
+            if not token:
+                return {"message": "Token missing"}, 401
+            
+            token = token.replace("Bearer ", "")
+
+            payload = verify_token(token)
+
+            if payload is None:
+                return {"message": "Invalid or expired token"}, 401
+            
+            if payload["role"] not in roles:
+                return {"message": "Access denied"}, 403
+            
+            g.user = payload
+
+            return func(*args, **kwargs)
+        
+        return wrapper
+    return decorator
+
+
 def jwt_required(function):
     @wraps(function)
     def decorated(*args, **kwargs):

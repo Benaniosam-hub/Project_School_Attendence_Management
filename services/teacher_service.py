@@ -77,7 +77,8 @@ class TeacherService:
             return None
         
         token = create_token(
-            teacher["teacher_id"]
+            teacher["teacher_id"],
+            teacher["role"]
         )
 
         return {
