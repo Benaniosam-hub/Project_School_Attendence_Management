@@ -2,6 +2,8 @@ from flask import Blueprint, request
 
 from controllers.attendance_controller import AttendanceController
 
+from utils.auth import role_required
+
 
 attendance_bp = Blueprint(
     "attendance_bp",
@@ -15,6 +17,7 @@ attendance_controller = AttendanceController()
     "/attendance",
     methods=["GET"]
 )
+@role_required("teacher", "headmaster")
 def get_all_attendance():
 
     attendance = attendance_controller.get_all_attendance()
@@ -27,6 +30,8 @@ def get_all_attendance():
     "/attendance",
     methods=["POST"]
 )
+@role_required("teacher", "headmaster")
+
 def add_attendance():
 
     data = request.get_json()
@@ -50,6 +55,7 @@ def add_attendance():
     "/attendance/<attendance_id>",
     methods=["PUT"]
 )
+@role_required("headmaster")
 def update_attendance(attendance_id):
 
     data = request.get_json()
@@ -74,7 +80,7 @@ def update_attendance(attendance_id):
     "/attendance/<attendance_id>",
     methods= ["DELETE"]
 )
-
+@role_required("headmaster")
 def delete_attendance(attendance_id):
 
     attendance = attendance_controller.delete_attendance(

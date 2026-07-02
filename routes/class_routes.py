@@ -2,11 +2,14 @@ from flask import Blueprint, request
 
 from controllers.class_controller import ClassController
 
+from utils.auth import role_required
+
 class_bp = Blueprint("class_bp", __name__)
 
 class_controller = ClassController()
 
 @class_bp.route("/classes", methods=["GET"])
+@role_required("teacher", "headmaster")
 def get_all_classes():
 
     classes = class_controller.get_all_classes()
@@ -19,6 +22,7 @@ def get_all_classes():
     "/classes",
     methods=["POST"]
 )
+@role_required("headmaster")
 def add_class():
 
     data = request.get_json()
@@ -38,6 +42,7 @@ def add_class():
     "/classes/<class_id>",
     methods = ["PUT"]
 )
+@role_required("headmaster")
 def update_class(class_id):
 
     data = request.get_json()
@@ -57,6 +62,7 @@ def update_class(class_id):
     "/classes/<class_id>",
     methods = ["DELETE"]
 )
+@role_required("headmaster")
 def delete_class(class_id):
 
     deleted_class = class_controller.delete_class(
