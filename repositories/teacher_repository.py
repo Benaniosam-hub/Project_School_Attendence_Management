@@ -179,3 +179,43 @@ class TeacherRepository:
         connection.close()
 
         return teacher
+    
+    def get_teacher_by_username(
+            self,
+            username
+    ):
+        pass
+
+    def login_teacher(
+            self,
+            username
+    ):
+        connection = get_connection()
+
+        cursor = connection.cursor(
+            cursor_factory=RealDictCursor
+        )
+
+        query = """
+            SELECT 
+            teacher_id,
+            username,
+            password,
+            is_active,
+            role
+        FROM teachers
+        WHERE username = %s;
+        """
+
+        cursor.execute(
+            query,
+            (username,)
+        )
+
+        teacher = cursor.fetchone()
+        
+
+        cursor.close()
+        connection.close()
+
+        return teacher
