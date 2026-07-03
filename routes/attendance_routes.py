@@ -1,4 +1,4 @@
-from flask import Blueprint, request
+from flask import Blueprint, request, g
 
 from controllers.attendance_controller import AttendanceController
 
@@ -36,14 +36,19 @@ def add_attendance():
 
     data = request.get_json()
 
+    teacher_id = g.user["teacher_id"]
+
     attendance = attendance_controller.add_attendance(
         data["student_id"],
-        data["teacher_id"],
+        teacher_id,
         data["attendance_date"],
         data["session"],
         data["status"],
         data.get("remarks")
     )
+
+    if "error" in attendance:
+        return attendance, 403
 
     return {
         "message": "Attendance marked successfully.",
