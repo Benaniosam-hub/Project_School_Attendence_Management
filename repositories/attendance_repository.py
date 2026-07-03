@@ -184,3 +184,56 @@ class AttendanceRepository:
         connection.close()
 
         return attendance
+    
+    def get_teacher_class(self, teacher_id):
+
+        connection = get_connection()
+
+        cursor = connection.cursor(
+            cursor_factory=RealDictCursor
+        )
+
+        query = """
+            SELECT class_id
+            FROM classes
+            WHERE teacher_id = %s;
+        """
+
+        cursor.execute(
+            query,
+            (teacher_id,)
+        )
+
+        class_data = cursor.fetchone()
+
+        cursor.close()
+        connection.close()
+
+        return class_data
+    
+    def get_students_by_class(self, student_id):
+
+        connection = get_connection()
+
+        cursor = connection.cursor(
+            cursor_factory=RealDictCursor
+        )
+
+        query = """
+            SELECT class_id
+            FROM students
+            WHERE student_id = %s;
+        """
+
+        cursor.execute(
+            query,
+            (student_id,)
+        )
+
+        student = cursor.fetchone()
+
+        cursor.close()
+        connection.close()
+
+        return student
+        
