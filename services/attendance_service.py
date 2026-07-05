@@ -6,9 +6,13 @@ class AttendanceService:
     def __init__(self):
         self.attendance_repository = AttendanceRepository()
 
-    def get_all_attendance(self):
+    def get_all_attendance(self,teacher_id,role):
+        if role == "headmaster":
+            return self.attendance_repository.get_all_attendance()
 
-        return self.attendance_repository.get_all_attendance()
+        return self.attendance_repository.get_all_attendance(
+            teacher_id
+        )
     
     def add_attendance(
             self,

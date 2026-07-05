@@ -3,7 +3,7 @@ from psycopg2.extras import RealDictCursor
 
 class AttendanceRepository:
 
-    def get_all_attendance(self):
+    def get_all_attendance(self,teacher_id):
 
         connection = get_connection()
 
@@ -28,12 +28,13 @@ class AttendanceRepository:
                 ON s.class_id = c.class_id
             JOIN teachers t
                 ON a.teacher_id = t.teacher_id
+            WHERE a.teacher_id = %s
             ORDER BY
                 a.attendance_date DESC,
                 c.class_name,
                 s.student_name;
             """
-        cursor.execute(query)
+        cursor.execute(query,(teacher_id,))
 
         attendance = cursor.fetchall()
 
@@ -47,7 +48,7 @@ class AttendanceRepository:
             student_id,
             teacher_id,
             attendance_date,
-            session,
+            session,  
             status,
             remarks
     ):
@@ -211,7 +212,7 @@ class AttendanceRepository:
 
         return class_data
     
-    def get_students_by_class(self, student_id):
+    def get_student_class(self, student_id):
 
         connection = get_connection()
 
