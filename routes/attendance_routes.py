@@ -20,7 +20,10 @@ attendance_controller = AttendanceController()
 @role_required("teacher", "headmaster")
 def get_all_attendance():
 
-    attendance = attendance_controller.get_all_attendance()
+    attendance = attendance_controller.get_all_attendance(
+        g.user["teacher_id"],
+        g.user["role"]
+    )
 
     return {
         "attendance": attendance

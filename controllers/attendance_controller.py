@@ -6,9 +6,12 @@ class AttendanceController:
     def __init__(self):
         self.attendance_service = AttendanceService()
 
-    def get_all_attendance(self):
+    def get_all_attendance(self,teacher_id,role):
 
-        return self.attendance_service.get_all_attendance()
+        return self.attendance_service.get_all_attendance(
+            teacher_id,
+            role
+        )
     
     def add_attendance(
             self,
