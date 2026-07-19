@@ -2,7 +2,7 @@ from fastapi import APIRouter, Request
 from controllers.class_controller import ClassController
 from utils.auth import role_required
 
-class_bp = APIRouter("class_bp", __name__)
+class_bp = APIRouter()
 
 class_controller = ClassController()
 
