@@ -8,9 +8,9 @@ class_controller = ClassController()
 
 @class_bp.get("/classes")
 @role_required("teacher", "headmaster")
-def get_all_classes():
+async def get_all_classes():
 
-    classes = class_controller.get_all_classes()
+    classes = await class_controller.get_all_classes()
 
     return {"classes": classes}
 
@@ -18,9 +18,9 @@ def get_all_classes():
 @role_required("headmaster")
 async def add_class(request: Request):
 
-    data = await Request.json()
+    data = await request.json()
 
-    new_class = class_controller.add_class(
+    new_class = await class_controller.add_class(
         data["class_name"],
         data["teacher_id"]
     )
@@ -37,7 +37,7 @@ async def update_class(class_id: int, request: Request):
 
     data = await request.json()
 
-    update_class = class_controller.update_class(
+    update_class = await class_controller.update_class(
         class_id,
         data["class_name"],
         data["teacher_id"]
@@ -52,7 +52,7 @@ async def update_class(class_id: int, request: Request):
 @role_required("headmaster")
 async def delete_class(class_id: int):
 
-    deleted_class = class_controller.delete_class(
+    deleted_class = await class_controller.delete_class(
         class_id
     )
 
