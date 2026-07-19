@@ -1,47 +1,33 @@
-from flask import Blueprint, request, g
-
+from fastapi import APIRouter, Request, HTTPException, status
 from controllers.attendance_controller import AttendanceController
-
 from utils.auth import role_required
 
-
-attendance_bp = Blueprint(
-    "attendance_bp",
-    __name__
-)
-
+attendance_bp = APIRouter()
 attendance_controller = AttendanceController()
 
-
-@attendance_bp.route(
-    "/attendance",
-    methods=["GET"]
-)
+@attendance_bp.get("/attendance")
 @role_required("teacher", "headmaster")
-def get_all_attendance():
-
-    attendance = attendance_controller.get_all_attendance(
-        g.user["teacher_id"],
-        g.user["role"]
+async def get_all_attendance(request: Request):
+    user = request.state.user
+    attendance = await attendance_controller.get_all_attendance(
+        user["teacher_id"],
+        user["role"]
     )
 
     return {
         "attendance": attendance
     }
 
-@attendance_bp.route(
-    "/attendance",
-    methods=["POST"]
-)
+@attendance_bp.post("/attendance")
 @role_required("teacher", "headmaster")
 
-def add_attendance():
+async def add_attendance(request: Request):
 
-    data = request.get_json()
+    data = await request.json()
+    user = request.state.user
+    teacher_id = user["teacher_id"]
 
-    teacher_id = g.user["teacher_id"]
-
-    attendance = attendance_controller.add_attendance(
+    attendance = await attendance_controller.add_attendance(
         data["student_id"],
         teacher_id,
         data["attendance_date"],
@@ -50,8 +36,11 @@ def add_attendance():
         data.get("remarks")
     )
 
-    if "error" in attendance:
-        return attendance, 403
+    if isinstance(attendance,dict) and "error" in attendance:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=attendance["error"]
+        )
 
     return {
         "message": "Attendance marked successfully.",
@@ -59,16 +48,12 @@ def add_attendance():
     }, 201
 
 
-@attendance_bp.route(
-    "/attendance/<attendance_id>",
-    methods=["PUT"]
-)
+@attendance_bp.put("/attendance/{attendance_id}")
 @role_required("headmaster")
-def update_attendance(attendance_id):
+async def update_attendance(attendance_id: int, request: Request):
+    data = await request.json()
 
-    data = request.get_json()
-
-    attendance = attendance_controller.update_attendance(
+    attendance = await attendance_controller.update_attendance(
         attendance_id,
         data["student_id"],
         data["teacher_id"],
@@ -84,16 +69,11 @@ def update_attendance(attendance_id):
     }
 
 
-@attendance_bp.route(
-    "/attendance/<attendance_id>",
-    methods= ["DELETE"]
-)
+@attendance_bp.delete("/attendance/{attendance_id}")
 @role_required("headmaster")
-def delete_attendance(attendance_id):
+async def delete_attendance(attendance_id: int):
 
-    attendance = attendance_controller.delete_attendance(
-        attendance_id
-    )
+    attendance = await attendance_controller.delete_attendance(attendance_id)
 
     return {
         "message": "Attendance deleted successfully.",

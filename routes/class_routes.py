@@ -1,31 +1,24 @@
-from flask import Blueprint, request
-
+from fastapi import APIRouter, Request
 from controllers.class_controller import ClassController
-
 from utils.auth import role_required
 
-class_bp = Blueprint("class_bp", __name__)
+class_bp = APIRouter("class_bp", __name__)
 
 class_controller = ClassController()
 
-@class_bp.route("/classes", methods=["GET"])
+@class_bp.get("/classes")
 @role_required("teacher", "headmaster")
 def get_all_classes():
 
     classes = class_controller.get_all_classes()
 
-    return {
-        "classes": classes
-    }
+    return {"classes": classes}
 
-@class_bp.route(
-    "/classes",
-    methods=["POST"]
-)
+@class_bp.post("/classes")
 @role_required("headmaster")
-def add_class():
+async def add_class(request: Request):
 
-    data = request.get_json()
+    data = await Request.json()
 
     new_class = class_controller.add_class(
         data["class_name"],
@@ -38,14 +31,11 @@ def add_class():
     }, 201
 
 
-@class_bp.route(
-    "/classes/<class_id>",
-    methods = ["PUT"]
-)
+@class_bp.put("/classes/{class_id}")
 @role_required("headmaster")
-def update_class(class_id):
+async def update_class(class_id: int, request: Request):
 
-    data = request.get_json()
+    data = await request.json()
 
     update_class = class_controller.update_class(
         class_id,
@@ -58,12 +48,9 @@ def update_class(class_id):
         "class": update_class
     }
 
-@class_bp.route(
-    "/classes/<class_id>",
-    methods = ["DELETE"]
-)
+@class_bp.delete("/classes/{class_id}")
 @role_required("headmaster")
-def delete_class(class_id):
+async def delete_class(class_id: int):
 
     deleted_class = class_controller.delete_class(
         class_id

@@ -1,23 +1,24 @@
-from flask import Blueprint, request
+from fastapi import APIRouter, Request, HTTPException, status
 from controllers.teacher_controller import TeacherController
 
-login_bp = Blueprint("login_bp",__name__)
+login_bp = APIRouter()
 teacher_controller = TeacherController()
 
-@login_bp.route("/login", methods=["POST"])
-def login():
+@login_bp.post("/login")
+async def login(request: Request):
 
-    data = request.get_json()
+    data = await request.json()
 
-    teacher = teacher_controller.login_teacher(
+    teacher = await teacher_controller.login_teacher(
         username = data.get("username"),
         password = data.get("password")
     )
 
     if teacher is None:
-        return {
-            "message": "Invalid username or password."
-        }, 401
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password."
+        )
     
     return {
         "message": "Login successful.",

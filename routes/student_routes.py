@@ -1,30 +1,24 @@
-from flask import Blueprint, request
-
+from fastapi import Request, APIRouter
 from controllers.student_controller import StudentController
-
 from utils.auth import jwt_required, role_required
 
-student_bp = Blueprint("student_bp",__name__)
-
+student_bp = APIRouter()
 student_controller = StudentController()
 
-@student_bp.route("/students", methods = ["GET"])
+@student_bp.get("/students")
 @role_required("teacher", "headmaster")
-def get_all_students():
+async def get_all_students():
 
-    students = student_controller.get_all_students()
+    students = await student_controller.get_all_students()
+    return {"students": students}
 
-    return {
-        "students": students
-    }
-
-@student_bp.route("/students",methods=["POST"])
+@student_bp.post("/students")
 @role_required("headmaster")
-def add_student():
+async def add_student(request: Request):
 
-    data = request.get_json()
+    data = await request.json()
 
-    student = student_controller.add_student(
+    student = await student_controller.add_student(
         data["student_name"],
         data["gender"],
         data["date_of_birth"],
@@ -36,13 +30,13 @@ def add_student():
         "student": student
     }, 201
 
-@student_bp.route("/students/<student_id>", methods=["PUT"])
+@student_bp.put("/students/{student_id}")
 @role_required("headmaster")
-def update_student(student_id):
+async def update_student(student_id: int, request: Request):
 
-    data = request.get_json()
+    data = await request.json()
 
-    student = student_controller.update_student(
+    student = await student_controller.update_student(
         student_id,
         data["student_name"],
         data["gender"],
@@ -55,13 +49,11 @@ def update_student(student_id):
         "student": student
     }
 
-@student_bp.route("/students/<student_id>",methods=["DELETE"])
+@student_bp.delete("/students/{student_id}")
 @role_required("headmaster")
-def delete_student(student_id):
+async def delete_student(student_id: int):
 
-    student = student_controller.delete_student(
-        student_id
-    )
+    student = await student_controller.delete_student(student_id)
 
     return {
         "message": "Student deleted successfully.",
