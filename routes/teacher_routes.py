@@ -1,33 +1,25 @@
-from flask import Blueprint, request
-
-from utils.auth import jwt_required
-
-from utils.auth import role_required
-
+from fastapi import APIRouter, Request
+from utils.auth import jwt_required, role_required
 from controllers.teacher_controller import TeacherController
 
-teacher_bp = Blueprint("teacher_bp",__name__)
-
+teacher_bp = APIRouter()
 teacher_controller = TeacherController()
 
-@teacher_bp.route("/teachers", methods= ["GET"])
+@teacher_bp.get("/teachers")
 @jwt_required
 @role_required("headmaster")
-def get_all_teachers():
+async def get_all_teachers():
 
-    teachers = teacher_controller.get_all_teachers()
+    teachers = await teacher_controller.get_all_teachers()
+    return {"teachers": teachers}
 
-    return {
-        "teachers": teachers
-    }
-
-@teacher_bp.route("/teachers",methods=["POST"])
+@teacher_bp.post("/teachers")
 @role_required("headmaster")
-def add_teacher():
+async def add_teacher(request: Request):
 
-    data = request.get_json()
+    data = await request.json()
 
-    teacher = teacher_controller.add_teacher(
+    teacher = await teacher_controller.add_teacher(
         data["teacher_name"],
         data["username"],
         data["password"],
@@ -40,13 +32,12 @@ def add_teacher():
         "teacher": teacher
     }, 201
 
-@teacher_bp.route("/teachers/<teacher_id>",methods=["PUT"])
+@teacher_bp.put("/teachers/{teacher_id}")
 @role_required("headmaster")
-def update_teacher(teacher_id):
+async def update_teacher(teacher_id: int, request: Request):
 
-    data = request.get_json()
-
-    teacher = teacher_controller.update_teacher(
+    data = await request.json()
+    teacher = await teacher_controller.update_teacher(
         teacher_id,
         data["teacher_name"],
         data["username"],
@@ -60,13 +51,11 @@ def update_teacher(teacher_id):
         "teacher": teacher 
     }
 
-@teacher_bp.route("/teachers/<teacher_id>",methods =["DELETE"])
+@teacher_bp.delete("/teachers/{teacher_id}")
 @role_required("headmaster")
-def delete_teacher(teacher_id):
+async def delete_teacher(teacher_id):
 
-    teacher = teacher_controller.delete_teacher(
-        teacher_id
-    )
+    teacher = await teacher_controller.delete_teacher(teacher_id)
 
     return {
         "message": "Teacher deleted successfully.",
